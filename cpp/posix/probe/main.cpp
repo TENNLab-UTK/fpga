@@ -11,6 +11,7 @@
 #include <string>
 
 static const speed_t kBaudRate = B4000000;
+static const bool kDebug = true;
 
 class Serial {
 
@@ -20,8 +21,6 @@ class Serial {
         static const uint32_t kDefaultTimeoutMsec = 20;
 
     public:
-
-        Serial(const bool debug=false) : debug_(debug) {}
 
         void Begin(const std::string port)
         {
@@ -61,7 +60,7 @@ class Serial {
 
         void Write(const uint8_t byte)
         {
-            if (debug_) {
+            if (kDebug) {
                 printf("write: 0x%02X\n", byte);
             }
             write(fd_, &byte, 1);
@@ -115,8 +114,6 @@ class Serial {
     private:
 
         std::string port_;
-        bool debug_;
-
         int fd_;
         uint8_t buf_[kMaxMessageSize] = {};
 };
@@ -131,7 +128,7 @@ static void do_read(Serial & proc)
 
 int main()
 {
-    auto serial = Serial(true);
+    Serial serial;
 
     serial.Begin("/dev/ttyUSB1");
 
