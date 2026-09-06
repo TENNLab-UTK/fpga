@@ -10,7 +10,7 @@
 
 #include <string>
 
-#include "serial.hpp"
+#include <serial.hpp>
 
 namespace neuro {
 
