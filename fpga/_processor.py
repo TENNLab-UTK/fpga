@@ -177,6 +177,8 @@ class Processor(neuro.Processor):
     ):
         super().__init__(*args, **kwargs)
 
+        self._debug = debug
+
         self._target_name = target
 
         with open(resources.files(config).joinpath("targets.json")) as f:
@@ -205,7 +207,6 @@ class Processor(neuro.Processor):
         self._network = None
         self._programmed = False
         self.clear()
-        self._debug = print if debug else self._ignore
 
     def _ignore(self, _):
         return
@@ -365,22 +366,21 @@ class Processor(neuro.Processor):
             )
         rx_thread.join()
 
-    ##########################################################################
-
     def _flush(self):
-        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _flush()')
         self._interface.flush()
 
     def _write(self, msg):
-        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _write: 0x%02X' % msg[0])
+        self._do_debug('write: 0x%02X' % msg[0])
         self._interface.write(msg)
 
     def _read(self, size, timeout=None):
         rx = self._interface.read( size, timeout)
-        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _read:  0x%02X' % rx[0])
+        self._do_debug('read:  0x%02X' % rx[0])
         return rx
 
-    ##########################################################################
+    def _do_debug(self, msg):
+        if self._debug:
+            print('DEBUG: ' + msg)
 
     def _hw_rx(self, target: int, seek_clr: bool = False) -> None:
         num_rx_bytes = width_bits_to_bytes(self._out.spk_fmt.calcsize())
