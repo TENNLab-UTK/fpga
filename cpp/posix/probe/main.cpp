@@ -10,7 +10,6 @@
 
 #include <string>
 
-static const char * kUsbPort = "/dev/ttyUSB1";
 static const speed_t kBaudRate = B4000000;
 
 class Serial {
@@ -22,12 +21,11 @@ class Serial {
 
     public:
 
-        Serial(const std::string port, const bool debug=false)
-            : port_(port), debug_(debug) {}
+        Serial(const bool debug=false) : debug_(debug) {}
 
-        void Begin()
+        void Begin(const std::string port)
         {
-            const auto path = port_.c_str();
+            const auto path = port.c_str();
             fd_ = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
             if (fd_ < 0) {
                 fprintf(stderr, "open %s: %s\n", path, strerror(errno));
@@ -133,9 +131,9 @@ static void do_read(Serial & proc)
 
 int main()
 {
-    auto serial = Serial(kUsbPort, true);
+    auto serial = Serial(true);
 
-    serial.Begin();
+    serial.Begin("/dev/ttyUSB1");
 
     serial.Write(0xc0);
     do_read(serial);
