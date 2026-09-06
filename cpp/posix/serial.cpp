@@ -11,7 +11,6 @@
 
 static const size_t kMaxBuf = 256;
 static const speed_t kFpgaBaudRate = B4000000;
-static const speed_t kMcuBaudRate = B115200;
 
 static int fd_;
 static fd_set read_fds_;

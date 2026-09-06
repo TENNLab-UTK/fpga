@@ -8,6 +8,8 @@
 #include <termios.h>
 #include <unistd.h>
 
+#include <string>
+
 static const char * kUsbPort = "/dev/ttyUSB1";
 static const speed_t kBaudRate = B4000000;
 static const uint32_t kDefaultTimeoutMsec = 20;
@@ -97,6 +99,69 @@ static void _write(const int fd, const uint8_t byte)
     printf("write: 0x%02X\n", byte);
     write(fd, &byte, 1);
 }
+
+class Processor {
+
+    public:
+
+        void Begin(const std::string port, const speed_t baud)
+        {
+            const auto path = port.c_str();
+            fd_ = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
+            if (fd_ < 0) {
+                fprintf(stderr, "open %s: %s\n", path, strerror(errno));
+                exit(1);
+            }
+
+            struct termios tio;
+            if (tcgetattr(fd_, &tio) != 0) {
+                perror("tcgetattr");
+                close(fd_);
+                exit(1);
+            }
+
+            cfmakeraw(&tio);
+            tio.c_cflag &= ~(CSIZE | CSTOPB | PARENB | CRTSCTS);
+            tio.c_cflag |= CS8 | CLOCAL | CREAD;
+            tio.c_cc[VMIN] = 0;  /* poll() does the waiting */
+            tio.c_cc[VTIME] = 0;
+
+            if (cfsetispeed(&tio, baud) != 0 || cfsetospeed(&tio, baud) != 0) {
+                perror("cfsetspeed");
+                close(fd_);
+                exit(1);
+            }
+            if (tcsetattr(fd_, TCSANOW, &tio) != 0) {
+                perror("tcsetattr");
+                close(fd_);
+                exit(1);
+            }
+
+            tcflush(fd_, TCIOFLUSH);
+        }
+
+        void Write(const uint8_t byte)
+        {
+        }
+
+        uint8_t Available()
+        {
+            return 0;
+        }
+
+        uint8_t Read(uint8_t index)
+        {
+            return 0;
+        }
+
+        void Close()
+        {
+        }
+
+    private:
+
+        int fd_;
+};
 
 int main()
 {
