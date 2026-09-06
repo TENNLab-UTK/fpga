@@ -1,6 +1,6 @@
 #include "usb_serial.hpp"
 
-static void do_read(UsbSerial & ser)
+static void do_read(neuro::UsbSerial & ser)
 {
     const auto avail = ser.Available();
     for (size_t i=0; i<avail; ++i) {
@@ -10,7 +10,7 @@ static void do_read(UsbSerial & ser)
 
 int main()
 {
-    UsbSerial ser;
+    neuro::UsbSerial ser;
 
     ser.Begin("/dev/ttyUSB1");
 
