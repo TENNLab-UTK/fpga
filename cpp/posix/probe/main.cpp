@@ -1,56 +1,56 @@
 #include "serial.hpp"
 
-static void do_read(Serial & proc)
+static void do_read(UsbSerial & ser)
 {
-    const auto avail = proc.Available();
+    const auto avail = ser.Available();
     for (size_t i=0; i<avail; ++i) {
-        printf("read:  0x%02X\n", proc.Read(i));
+        printf("read:  0x%02X\n", ser.Read(i));
     }
 }
 
 int main()
 {
-    Serial serial;
+    UsbSerial ser;
 
-    serial.Begin("/dev/ttyUSB1");
+    ser.Begin("/dev/ttyUSB1");
 
-    serial.Write(0xc0);
-    do_read(serial);
-    serial.Write(0xc0);
-    do_read(serial);
-    serial.Write(0x03);
-    serial.Write(0x80);
-    do_read(serial);
-
-    printf("\n");
-
-    serial.Write(0xc0);
-    do_read(serial);
-    serial.Write(0x68);
-    serial.Write(0x03);
-    serial.Write(0x80);
-    do_read(serial);
+    ser.Write(0xc0);
+    do_read(ser);
+    ser.Write(0xc0);
+    do_read(ser);
+    ser.Write(0x03);
+    ser.Write(0x80);
+    do_read(ser);
 
     printf("\n");
 
-    serial.Write(0xc0);
-    do_read(serial);
-    serial.Write(0x48);
-    serial.Write(0x03);
-    serial.Write(0x80);
-    do_read(serial);
+    ser.Write(0xc0);
+    do_read(ser);
+    ser.Write(0x68);
+    ser.Write(0x03);
+    ser.Write(0x80);
+    do_read(ser);
 
     printf("\n");
 
-    serial.Write(0xc0);
-    do_read(serial);
-    serial.Write(0x48);
-    serial.Write(0x68);
-    serial.Write(0x03);
-    serial.Write(0x80);
-    do_read(serial);
+    ser.Write(0xc0);
+    do_read(ser);
+    ser.Write(0x48);
+    ser.Write(0x03);
+    ser.Write(0x80);
+    do_read(ser);
 
-    serial.Close();
+    printf("\n");
+
+    ser.Write(0xc0);
+    do_read(ser);
+    ser.Write(0x48);
+    ser.Write(0x68);
+    ser.Write(0x03);
+    ser.Write(0x80);
+    do_read(ser);
+
+    ser.Close();
 
     return 0;
 }

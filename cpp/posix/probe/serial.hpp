@@ -10,7 +10,7 @@
 
 #include <string>
 
-class Serial {
+class UsbSerial {
 
     public:
 
