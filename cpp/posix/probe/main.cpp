@@ -57,7 +57,7 @@ static void try_read(const int fd)
 
     size_t got = 0;
 
-    //Read until the line has been quiet for kDefaultTimeoutMsec, or buf is full
+    // Read until the line has been quiet for kDefaultTimeoutMsec, or buf is full
     while (got < kMaxMessageSize) {
 
         struct pollfd pfd = { .fd = fd, .events = POLLIN, .revents = 0 };
@@ -85,12 +85,8 @@ static void try_read(const int fd)
         got += (size_t)n;
     }
 
-    for (size_t i = 0; i < got; i += 16) {
-        for (size_t j = 0; j < 16; j++) {
-            if (i + j < got) {
-                printf("read:  0x%02X\n", buf[i + j]);
-            }
-        }
+    for (size_t i=0; i<got; ++i) {
+        printf("read:  0x%02X\n", buf[i]);
     }
 }
 
@@ -102,10 +98,17 @@ static void _write(const int fd, const uint8_t byte)
 
 class Processor {
 
+    private:
+
+        static const size_t kMaxMessageSize = 4096;
+
     public:
 
-        void Begin(const std::string port, const speed_t baud)
+        void Begin(const std::string port, const speed_t baud,
+                const bool debug=false)
         {
+            debug_ = debug;
+
             const auto path = port.c_str();
             fd_ = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
             if (fd_ < 0) {
@@ -142,11 +145,53 @@ class Processor {
 
         void Write(const uint8_t byte)
         {
+            if (debug_) {
+                printf("write: 0x%02X\n", byte);
+            }
+            write(fd_, &byte, 1);
         }
 
         uint8_t Available()
         {
-            return 0;
+            size_t got = 0;
+
+            // Read until the line has been quiet for kDefaultTimeoutMsec, or buf is full
+            while (got < kMaxMessageSize) {
+
+                struct pollfd pfd = { .fd = fd_, .events = POLLIN, .revents = 0 };
+
+                int r = poll(&pfd, 1, kDefaultTimeoutMsec);
+                if (r < 0) {
+                    if (errno == EINTR)
+                        continue;
+                    perror("poll");
+                    exit(1);
+                }
+                if (r == 0)
+                    break;
+
+                size_t n = read(fd_, buf + got, kMaxMessageSize - got);
+                if (n < 0) {
+                    if (errno == EINTR || errno == EAGAIN)
+                        continue;
+                    perror("read");
+                    exit(1);
+                }
+                if (n == 0)
+                    break;
+
+                got += (size_t)n;
+            }
+
+            for (size_t i = 0; i < got; i += 16) {
+                for (size_t j = 0; j < 16; j++) {
+                    if (i + j < got) {
+                        printf("read:  0x%02X\n", buf[i + j]);
+                    }
+                }
+            }
+
+            return got;
         }
 
         uint8_t Read(uint8_t index)
@@ -156,11 +201,14 @@ class Processor {
 
         void Close()
         {
+            close(fd_);
         }
 
     private:
 
         int fd_;
+        uint8_t buf[kMaxMessageSize] = {};
+        bool debug_;
 };
 
 int main()
