@@ -48,7 +48,7 @@ class Serial {
             tio.c_cc[VMIN] = 0;  /* poll() does the waiting */
             tio.c_cc[VTIME] = 0;
 
-            if (cfsetispeed(&tio, baud_) != 0 || cfsetospeed(&tio, baud_) != 0) {
+            if (cfsetispeed(&tio, kBaudRate) != 0 || cfsetospeed(&tio, kBaudRate) != 0) {
                 perror("cfsetspeed");
                 close(fd_);
                 exit(1);
