@@ -24,7 +24,7 @@ class Serial {
 
         Serial(const std::string port, const speed_t baud,
                 const bool debug=false)
-            : port_(port), baud_(baud), debug_(debug) {}
+            : port_(port), debug_(debug) {}
 
         void Begin()
         {
@@ -118,7 +118,6 @@ class Serial {
     private:
 
         std::string port_;
-        speed_t baud_;
         bool debug_;
 
         int fd_;
