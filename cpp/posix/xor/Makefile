@@ -6,8 +6,10 @@
 
 all: test
 
-test: main.cpp ../*.hpp ../../src/*.hpp
-	g++ -Wall -I../ -I../../src -o test main.cpp
+SRC = ../../src
+
+test: main.cpp 
+	g++ -Wall -I$(SRC) -o test main.cpp
 
 run: test
 	./test

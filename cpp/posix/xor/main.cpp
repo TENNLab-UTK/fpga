@@ -14,8 +14,8 @@
 #include <string>
 #include <vector>
 
-#include "processor.hpp"
-#include "usb_serial.hpp"
+#include <processor.hpp>
+#include <posix/usb_serial.hpp>
 
 static const std::string kPortName = "/dev/ttyUSB1";
 
