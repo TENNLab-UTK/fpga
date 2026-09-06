@@ -372,12 +372,12 @@ class Processor(neuro.Processor):
         self._interface.flush()
 
     def _write(self, msg):
-        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _write: ' + str(msg))
+        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _write: 0x%02X' % msg[0])
         self._interface.write(msg)
 
     def _read(self, size, timeout=None):
         rx = self._interface.read( size, timeout)
-        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _read:' + str(rx))
+        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _read:  0x%02X' % rx[0])
         return rx
 
     ##########################################################################
