@@ -8,8 +8,8 @@ SRC = ../../src
 
 all: test
 
-test: main.cpp ../serial.cpp $(SRC)/*.h*
-	g++ -Wall -I$(SRC) -o test main.cpp ../serial.cpp
+test: main.cpp ../newserial.cpp $(SRC)/*.h*
+	g++ -Wall -I$(SRC) -o test main.cpp ../newserial.cpp
 
 run: test
 	./test
