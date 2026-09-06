@@ -65,7 +65,7 @@ int main()
     printf("B\n");*/
 
     run(proc, 0, 0);
-    //run(proc, 0, 1);
+    run(proc, 0, 1);
     //run(proc, 1, 0);
     //run(proc, 1, 1);
 
