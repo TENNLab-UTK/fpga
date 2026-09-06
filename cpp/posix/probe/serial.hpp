@@ -10,15 +10,6 @@
 
 #include <string>
 
-static const speed_t kBaudRate = B4000000;
-static const bool kDebug = true;
-static const size_t kMaxMessageSize = 4096;
-static const uint32_t kDefaultTimeoutMsec = 20;
-
-static std::string port_;
-static int fd_;
-static uint8_t buf_[kMaxMessageSize] = {};
-
 class Serial {
 
     public:
@@ -111,4 +102,15 @@ class Serial {
         {
             close(fd_);
         }
+
+    private:
+
+        static const speed_t kBaudRate = B4000000;
+        static const bool kDebug = true;
+        static const size_t kMaxMessageSize = 4096;
+        static const uint32_t kDefaultTimeoutMsec = 20;
+
+        std::string port_;
+        int fd_;
+        uint8_t buf_[kMaxMessageSize] = {};
 };
