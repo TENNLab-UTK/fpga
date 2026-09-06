@@ -15,6 +15,7 @@ static const speed_t kBaudRate = B4000000;
 static const uint32_t kDefaultTimeoutMsec = 20;
 static const size_t kMaxMessageSize = 4096;
 
+/*
 static int open_uart(const char * path, speed_t speed)
 {
     int fd = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
@@ -33,7 +34,7 @@ static int open_uart(const char * path, speed_t speed)
     cfmakeraw(&tio);
     tio.c_cflag &= ~(CSIZE | CSTOPB | PARENB | CRTSCTS);
     tio.c_cflag |= CS8 | CLOCAL | CREAD;
-    tio.c_cc[VMIN] = 0;  /* poll() does the waiting */
+    tio.c_cc[VMIN] = 0;  // poll() does the waiting
     tio.c_cc[VTIME] = 0;
 
     if (cfsetispeed(&tio, speed) != 0 || cfsetospeed(&tio, speed) != 0) {
@@ -95,6 +96,7 @@ static void _write(const int fd, const uint8_t byte)
     printf("write: 0x%02X\n", byte);
     write(fd, &byte, 1);
 }
+*/
 
 class Processor {
 
@@ -104,12 +106,13 @@ class Processor {
 
     public:
 
-        void Begin(const std::string port, const speed_t baud,
+        Processor(const std::string port, const speed_t baud,
                 const bool debug=false)
-        {
-            debug_ = debug;
+            : port_(port), baud_(baud), debug_(debug) {}
 
-            const auto path = port.c_str();
+        void Begin()
+        {
+            const auto path = port_.c_str();
             fd_ = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
             if (fd_ < 0) {
                 fprintf(stderr, "open %s: %s\n", path, strerror(errno));
@@ -129,7 +132,7 @@ class Processor {
             tio.c_cc[VMIN] = 0;  /* poll() does the waiting */
             tio.c_cc[VTIME] = 0;
 
-            if (cfsetispeed(&tio, baud) != 0 || cfsetospeed(&tio, baud) != 0) {
+            if (cfsetispeed(&tio, baud_) != 0 || cfsetospeed(&tio, baud_) != 0) {
                 perror("cfsetspeed");
                 close(fd_);
                 exit(1);
@@ -170,7 +173,7 @@ class Processor {
                 if (r == 0)
                     break;
 
-                size_t n = read(fd_, buf + got, kMaxMessageSize - got);
+                size_t n = read(fd_, buf_ + got, kMaxMessageSize - got);
                 if (n < 0) {
                     if (errno == EINTR || errno == EAGAIN)
                         continue;
@@ -183,20 +186,12 @@ class Processor {
                 got += (size_t)n;
             }
 
-            for (size_t i = 0; i < got; i += 16) {
-                for (size_t j = 0; j < 16; j++) {
-                    if (i + j < got) {
-                        printf("read:  0x%02X\n", buf[i + j]);
-                    }
-                }
-            }
-
             return got;
         }
 
         uint8_t Read(uint8_t index)
         {
-            return 0;
+            return buf_[index];
         }
 
         void Close()
@@ -206,13 +201,39 @@ class Processor {
 
     private:
 
-        int fd_;
-        uint8_t buf[kMaxMessageSize] = {};
+        std::string port_;
+        speed_t baud_;
         bool debug_;
+
+        int fd_;
+        uint8_t buf_[kMaxMessageSize] = {};
 };
+
+static void do_read(Processor & proc)
+{
+    const auto avail = proc.Available();
+    for (size_t i=0; i<avail; ++i) {
+        printf("read:  0x%02X\n", proc.Read(i));
+    }
+}
 
 int main()
 {
+    auto proc = Processor(kUsbPort, kBaudRate, true);
+
+    proc.Begin();
+
+    proc.Write(0xc0);
+    do_read(proc);
+    proc.Write(0xc0);
+    do_read(proc);
+    proc.Write(0x03);
+    proc.Write(0x80);
+    do_read(proc);
+
+    proc.Close();
+
+    /*
     const auto fd = open_uart(kUsbPort, kBaudRate);
 
     _write(fd, 0xc0);
@@ -252,6 +273,7 @@ int main()
     try_read(fd);
 
     close(fd);
+    */
 
     return 0;
 }
