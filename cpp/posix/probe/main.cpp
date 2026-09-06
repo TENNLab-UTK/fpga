@@ -10,9 +10,9 @@ static void do_read(neuro::UsbSerial & ser)
 
 int main()
 {
-    neuro::UsbSerial ser;
+    auto ser = neuro::UsbSerial("/dev/ttyUSB1");
 
-    ser.Begin("/dev/ttyUSB1");
+    ser.Begin();
 
     ser.Write(0xc0);
     do_read(ser);

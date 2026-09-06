@@ -4,6 +4,8 @@ namespace neuro {
 
         public:
 
+            virtual void Begin() = 0;
+
             virtual void Write(const uint8_t byte) = 0;
 
             virtual uint8_t Available() = 0;

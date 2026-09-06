@@ -18,9 +18,11 @@ namespace neuro {
 
         public:
 
-            void Begin(const std::string port)
+            UsbSerial(const std::string port) : port_(port) {}
+
+            void Begin()
             {
-                const auto path = port.c_str();
+                const auto path = port_.c_str();
                 fd_ = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
                 if (fd_ < 0) {
                     fprintf(stderr, "open %s: %s\n", path, strerror(errno));
