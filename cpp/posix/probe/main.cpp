@@ -1,4 +1,4 @@
-#include "serial.hpp"
+#include "usb_serial.hpp"
 
 static void do_read(UsbSerial & ser)
 {

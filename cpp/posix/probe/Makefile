@@ -6,7 +6,7 @@
 
 all: probe
 
-probe: main.cpp serial.hpp
+probe: main.cpp usb_serial.hpp
 	g++ -Wall -o probe main.cpp
 
 run: probe
