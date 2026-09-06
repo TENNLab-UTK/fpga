@@ -13,7 +13,7 @@
 static const char * kUsbPort = "/dev/ttyUSB1";
 static const speed_t kBaudRate = B4000000;
 
-class Processor {
+class Serial {
 
     private:
 
@@ -22,7 +22,7 @@ class Processor {
 
     public:
 
-        Processor(const std::string port, const speed_t baud,
+        Serial(const std::string port, const speed_t baud,
                 const bool debug=false)
             : port_(port), baud_(baud), debug_(debug) {}
 
@@ -125,7 +125,7 @@ class Processor {
         uint8_t buf_[kMaxMessageSize] = {};
 };
 
-static void do_read(Processor & proc)
+static void do_read(Serial & proc)
 {
     const auto avail = proc.Available();
     for (size_t i=0; i<avail; ++i) {
@@ -135,47 +135,47 @@ static void do_read(Processor & proc)
 
 int main()
 {
-    auto proc = Processor(kUsbPort, kBaudRate, true);
+    auto serial = Serial(kUsbPort, kBaudRate, true);
 
-    proc.Begin();
+    serial.Begin();
 
-    proc.Write(0xc0);
-    do_read(proc);
-    proc.Write(0xc0);
-    do_read(proc);
-    proc.Write(0x03);
-    proc.Write(0x80);
-    do_read(proc);
-
-    printf("\n");
-
-    proc.Write(0xc0);
-    do_read(proc);
-    proc.Write(0x68);
-    proc.Write(0x03);
-    proc.Write(0x80);
-    do_read(proc);
+    serial.Write(0xc0);
+    do_read(serial);
+    serial.Write(0xc0);
+    do_read(serial);
+    serial.Write(0x03);
+    serial.Write(0x80);
+    do_read(serial);
 
     printf("\n");
 
-    proc.Write(0xc0);
-    do_read(proc);
-    proc.Write(0x48);
-    proc.Write(0x03);
-    proc.Write(0x80);
-    do_read(proc);
+    serial.Write(0xc0);
+    do_read(serial);
+    serial.Write(0x68);
+    serial.Write(0x03);
+    serial.Write(0x80);
+    do_read(serial);
 
     printf("\n");
 
-    proc.Write(0xc0);
-    do_read(proc);
-    proc.Write(0x48);
-    proc.Write(0x68);
-    proc.Write(0x03);
-    proc.Write(0x80);
-    do_read(proc);
+    serial.Write(0xc0);
+    do_read(serial);
+    serial.Write(0x48);
+    serial.Write(0x03);
+    serial.Write(0x80);
+    do_read(serial);
 
-    proc.Close();
+    printf("\n");
+
+    serial.Write(0xc0);
+    do_read(serial);
+    serial.Write(0x48);
+    serial.Write(0x68);
+    serial.Write(0x03);
+    serial.Write(0x80);
+    do_read(serial);
+
+    serial.Close();
 
     return 0;
 }
