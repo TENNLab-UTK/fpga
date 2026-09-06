@@ -10,7 +10,7 @@
 
 static const char * kUsbPort = "/dev/ttyUSB1";
 static const speed_t kBaudRate = B4000000;
-static const uint32_t kDefaultTimeoutMsec = 250;
+static const uint32_t kDefaultTimeoutMsec = 100;
 static const size_t kMaxMessageSize = 4096;
 
 static int open_uart(const char * path, speed_t speed)
@@ -86,7 +86,7 @@ static void try_read(const int fd)
     for (size_t i = 0; i < got; i += 16) {
         for (size_t j = 0; j < 16; j++) {
             if (i + j < got) {
-                printf("read:  0x%02x\n", buf[i + j]);
+                printf("read:  0x%02X\n", buf[i + j]);
             }
         }
     }
