@@ -10,6 +10,8 @@
 
 #include <string>
 
+#include "serial.h"
+
 static const speed_t kBaudRate = B4000000;
 static const bool kDebug = true;
 static const size_t kMaxMessageSize = 4096;

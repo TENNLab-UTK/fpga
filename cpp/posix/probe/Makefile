@@ -9,7 +9,7 @@ SRC = ../../src
 all: probe
 
 probe: main.cpp ../newserial.cpp $(SRC)/*.h*
-	g++ -Wall -o probe main.cpp
+	g++ -Wall -I$(SRC) -o probe main.cpp
 
 run: probe
 	./probe
