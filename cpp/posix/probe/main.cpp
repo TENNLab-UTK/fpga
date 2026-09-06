@@ -22,8 +22,7 @@ class Serial {
 
     public:
 
-        Serial(const std::string port, const speed_t baud,
-                const bool debug=false)
+        Serial(const std::string port, const bool debug=false)
             : port_(port), debug_(debug) {}
 
         void Begin()
@@ -134,7 +133,7 @@ static void do_read(Serial & proc)
 
 int main()
 {
-    auto serial = Serial(kUsbPort, kBaudRate, true);
+    auto serial = Serial(kUsbPort, true);
 
     serial.Begin();
 
