@@ -12,7 +12,7 @@ import fpga
 net = neuro.Network()
 net.read_from_file("../networks/xor.txt")
 
-proc = fpga.Processor("cmod", "/dev/ttyUSB1", "DIDO")
+proc = fpga.Processor("cmod", "/dev/ttyUSB1", "DIDO", debug=True)
 
 proc.attach_network(net)
 

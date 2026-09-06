@@ -18,3 +18,5 @@ vivado*
 *.layout
 
 *.swp
+
+examples/ftdi_uart

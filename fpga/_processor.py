@@ -171,6 +171,7 @@ class Processor(neuro.Processor):
         target: str,
         interface: Serial | str | None = None,
         io_type: str = "DISO",
+        debug: bool = False,
         *args,
         **kwargs,
     ):
@@ -194,7 +195,8 @@ class Processor(neuro.Processor):
         elif isinstance(interface, Serial):
             baudrate = interface.baudrate
         else:
-            raise RuntimeError("fpga Processor interface must be a periphery.Serial or str or None object.")
+            raise RuntimeError("fpga Processor interface must be a " +
+                               "periphery.Serial or str or None object.")
         self._interface = interface
         self._baudrate = baudrate
 
@@ -203,6 +205,10 @@ class Processor(neuro.Processor):
         self._network = None
         self._programmed = False
         self.clear()
+        self._debug = print if debug else self._ignore
+
+    def _ignore(self, _):
+        return
 
     def apply_spike(self, spike: neuro.Spike) -> None:
         if self._programmed is False:
@@ -268,10 +274,10 @@ class Processor(neuro.Processor):
 
     def clear_activity(self) -> None:
         if self._programmed is False:
-            raise RuntimeError("Cannot clear network activity before programming the target FPGA.")
-
+            raise RuntimeError("Cannot clear network activity before " +
+                               "programming the target FPGA.")
         if self._inp.type == IoType.DISPATCH:
-            self._interface.write(
+            self._write(
                 self._inp.cmd_fmt.pack(
                     {
                         "opcode": DispatchOpcode.CLR,
@@ -279,7 +285,7 @@ class Processor(neuro.Processor):
                     }
                 )[::-1]
             )
-        self._interface.flush()
+        self._flush()
         match (self._inp.type, self._out.type):
             case (IoType.DISPATCH, IoType.DISPATCH):
                 self._hw_rx(self._max_run, True)
@@ -297,7 +303,8 @@ class Processor(neuro.Processor):
         backend = self._build_network()
         if should_program:
             if not isinstance(self._interface, Serial):
-                raise RuntimeError("Cannot program network onto FPGA without a valid serial interface.")
+                raise RuntimeError("Cannot program network onto FPGA " +
+                                   "without a valid serial interface.")
 
             self._program(backend)
             self._programmed = True
@@ -358,6 +365,23 @@ class Processor(neuro.Processor):
             )
         rx_thread.join()
 
+    ##########################################################################
+
+    def _flush(self):
+        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _flush()')
+        self._interface.flush()
+
+    def _write(self, msg):
+        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _write: ' + str(msg))
+        self._interface.write(msg)
+
+    def _read(self, size, timeout=None):
+        rx = self._interface.read( size, timeout)
+        self._debug('>>>>>>>>>>>>>>>>>>>>>>>>>>>> _read:' + str(rx))
+        return rx
+
+    ##########################################################################
+
     def _hw_rx(self, target: int, seek_clr: bool = False) -> None:
         num_rx_bytes = width_bits_to_bytes(self._out.spk_fmt.calcsize())
 
@@ -369,10 +393,7 @@ class Processor(neuro.Processor):
             ):
                 sleep(100e-9)
                 continue
-            rx = self._interface.read(
-                num_rx_bytes,
-                10.0,
-            )[::-1]
+            rx = self._read(num_rx_bytes, 10.0)[::-1]
             if len(rx) != num_rx_bytes:
                 raise RuntimeError("Did not receive coherent response from target.")
 
@@ -446,7 +467,7 @@ class Processor(neuro.Processor):
         match self._inp.type:
             case IoType.DISPATCH:
                 [
-                    self._interface.write(
+                    self._write(
                         self._inp.spk_fmt.pack(
                             {
                                 "opcode": DispatchOpcode.SPK,
@@ -468,7 +489,7 @@ class Processor(neuro.Processor):
                     if not to_run:
                         sleep(100e-9)
                         continue
-                    self._interface.write(
+                    self._write(
                         self._inp.cmd_fmt.pack(
                             {
                                 "opcode": DispatchOpcode.RUN,
@@ -479,7 +500,7 @@ class Processor(neuro.Processor):
                     pause(to_run)
                     runs -= to_run
                 if sync:
-                    self._interface.write(
+                    self._write(
                         self._inp.cmd_fmt.pack(
                             {
                                 "opcode": DispatchOpcode.SNC,
@@ -503,13 +524,13 @@ class Processor(neuro.Processor):
                 spike_dict[StreamFlag.SNC.name] = sync and (runs == 1)
                 if self._inp.time == 0:
                     spike_dict[StreamFlag.CLR.name] = True
-                self._interface.write(self._inp.spk_fmt.pack(spike_dict)[::-1])
+                self._write(self._inp.spk_fmt.pack(spike_dict)[::-1])
                 pause(1)
 
                 for r in reversed(range(runs - 1)):
                     if sync and r == 0:
                         run_dict[StreamFlag.SNC.name] = True
-                    self._interface.write(self._inp.spk_fmt.pack(run_dict)[::-1])
+                    self._write(self._inp.spk_fmt.pack(run_dict)[::-1])
                     pause(1)
 
     def _build_network(self) -> type:
@@ -645,7 +666,7 @@ class Processor(neuro.Processor):
         backend.configure()
         backend.build()
 
-        return backend        
+        return backend
 
     def _design_bin(self) -> pl.Path:
         # Edalize's Vivado run template turns on
@@ -802,5 +823,5 @@ class Processor(neuro.Processor):
     def _sync(self) -> None:
         # hardware will sometimes send CLR on startup
         while self._interface.poll(1):
-            self._interface.read(self._interface.input_waiting())
+            self._read(self._interface.input_waiting())
         self.clear_activity()
