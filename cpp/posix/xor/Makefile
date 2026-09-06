@@ -8,7 +8,7 @@ all: test
 
 SRC = ../../src
 
-test: main.cpp 
+test: main.cpp $(SRC)/*.hpp $(SRC)/posix/*.hpp
 	g++ -Wall -I$(SRC) -o test main.cpp
 
 run: test
