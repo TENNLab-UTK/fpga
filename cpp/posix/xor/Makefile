@@ -4,12 +4,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-SRC = ../../src
-
 all: test
 
-test: main.cpp ../newserial.cpp $(SRC)/*.h*
-	g++ -Wall -I$(SRC) -o test main.cpp ../newserial.cpp
+test: main.cpp ../*.hpp ../../src/*.hpp
+	g++ -Wall -I../ -I../../src -o test main.cpp
 
 run: test
 	./test

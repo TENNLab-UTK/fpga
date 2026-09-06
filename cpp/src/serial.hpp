@@ -1,3 +1,5 @@
+#pragma once
+
 namespace neuro {
 
     class Serial {

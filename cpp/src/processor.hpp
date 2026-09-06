@@ -14,7 +14,7 @@
 #include <fpga_client.h>
 
 // Local stuff
-#include "serial.h"
+#include "serial.hpp"
 #include "output_queue.hpp"
 #include "message_parser.hpp"
 #include "spike.hpp"
@@ -32,12 +32,15 @@ namespace neuro {
         public:
 
             Processor(
+                    Serial * serial,
                     const int num_inputs,
                     const int num_outputs,
                     const int charge_width,
                     const int spike_value_factor,
                     const bool debug=false)
             {
+                serial_ = serial;
+
                 parser_ = MessageParser(num_inputs, num_outputs);
 
                 charge_width_ = charge_width;
@@ -173,15 +176,11 @@ namespace neuro {
 
             void Sync()
             {
-                const auto avail = Serial::Available();
-
-                printf("Sync: avail=%d\n", avail);
-
-                exit(0);
+                const auto avail = serial_->Available();
 
                 for (uint8_t k=0; k<avail; ++k) {
                     
-                    Serial::Read(k);
+                    serial_->Read(k);
                 }
 
                 ClearActivity();
@@ -191,6 +190,7 @@ namespace neuro {
 
             const size_t MAXMSG = 32;
 
+            Serial * serial_;
             int charge_width_;
             int spike_value_factor_;
             bool debug_;
@@ -232,16 +232,16 @@ namespace neuro {
 
             void WriteByte(const uint8_t byte)
             {
-                Serial::Write(byte);
+                serial_->Write(byte);
             }
 
             void Receive()
             {
-                const auto avail = Serial::Available();
+                const auto avail = serial_->Available();
 
                 for (uint8_t k=0; k<avail; ++k) {
                     
-                    const auto byte = Serial::Read(k);
+                    const auto byte = serial_->Read(k);
 
                     const auto opcode = parser_.GetOpcode(byte);
 

@@ -1,3 +1,5 @@
+#pragma once
+
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -101,7 +103,13 @@ namespace neuro {
 
             uint8_t Read(uint8_t index)
             {
-                return buf_[index];
+                const auto byte = buf_[index];
+
+                if (kDebug) {
+                    printf("read:  0x%02X\n", byte);
+                }
+
+                return byte;
             }
 
             void Close()

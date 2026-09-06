@@ -15,7 +15,7 @@
 #include <vector>
 
 #include "processor.hpp"
-#include "serial.h"
+#include "usb_serial.hpp"
 
 static const std::string kPortName = "/dev/ttyUSB1";
 
@@ -45,25 +45,29 @@ static void run(neuro::Processor & proc, const bool a, const bool b)
 
 int main()
 {
-    neuro::Serial::Begin(kPortName);
+    auto ser = neuro::UsbSerial(kPortName);
+
+    ser.Begin();
 
     auto proc = neuro::Processor(
+            &ser,
             kNumInputs,
             kNumOutputs,
             kChargeWidth,
             kEntryValueFactor,
             kDebug);
 
+    /*
     printf("A\n");
 
     proc.Sync();
 
-    printf("B\n");
+    printf("B\n");*/
 
     run(proc, 0, 0);
-    run(proc, 0, 1);
-    run(proc, 1, 0);
-    run(proc, 1, 1);
+    //run(proc, 0, 1);
+    //run(proc, 1, 0);
+    //run(proc, 1, 1);
 
     if (kDebug) {
         printf("\n");
