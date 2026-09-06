@@ -10,9 +10,11 @@
 
 #include <string>
 
+#include "serial.hpp"
+
 namespace neuro {
 
-    class UsbSerial {
+    class UsbSerial : public neuro::Serial {
 
         public:
 
