@@ -57,12 +57,7 @@ int main()
             kEntryValueFactor,
             kDebug);
 
-    /*
-    printf("A\n");
-
-    proc.Sync();
-
-    printf("B\n");*/
+    proc.ClearActivity();
 
     run(proc, 0, 0);
     //run(proc, 0, 1);
