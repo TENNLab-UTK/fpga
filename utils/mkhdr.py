@@ -10,7 +10,6 @@ import argparse
 import sys
 
 import neuro
-import fpga
 
 from fpga.network import charge_width, spike_value_factor
 
@@ -20,6 +19,9 @@ parser = argparse.ArgumentParser(
 parser.add_argument('input_file')
 
 parser.add_argument('-o', '--output_file', help='path for output file')
+
+parser.add_argument('-d', '--debug', help='turn on debugging',
+                    action='store_true')
 
 args = parser.parse_args()
 
@@ -34,7 +36,11 @@ except Exception:
 outfile = (sys.stdout if args.output_file is None
            else open(args.output_file, 'w'))
 
-outfile.write('static constexpr int kNumInputs = %d;\n' % net.num_inputs())
-outfile.write('static constexpr int kNumOutputs = %d;\n' % net.num_outputs())
-outfile.write('static constexpr int kChargeWidth = %d;\n' % charge_width(net))
-outfile.write('static constexpr int kEntryValueFactor = %d;\n' % spike_value_factor(net))
+outfile.write('#pragma once\n\n')
+outfile.write('#include <processor.hpp>\n\n')
+outfile.write('static auto proc = neuro::Processor(')
+outfile.write('%d, ' % net.num_inputs())
+outfile.write('%d, ' % net.num_outputs())
+outfile.write('%d, ' % charge_width(net))
+outfile.write('%d, %s);\n' % (spike_value_factor(net), 'true'
+                              if args.debug else 'false'))

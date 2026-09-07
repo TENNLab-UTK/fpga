@@ -32,6 +32,48 @@ namespace neuro {
         public:
 
             Processor(
+                    const int num_inputs,
+                    const int num_outputs,
+                    const int charge_width,
+                    const int spike_value_factor,
+                    const bool debug=false)
+            {
+                parser_ = MessageParser(num_inputs, num_outputs);
+
+                idx_width_ = num_inputs - 1;
+
+                charge_width_ = charge_width;
+                spike_value_factor_ = spike_value_factor;
+                debug_ = debug;
+
+                const auto idx_width = parser_.InputIndexWidth();
+
+                const auto spk_width = idx_width + charge_width;
+
+                const auto operand_width = (
+                        WidthNearestByte(parser_.OpcodeWidth() + spk_width) -
+                        parser_.OpcodeWidth());
+
+                output_time_ = 0;
+                input_time_ = 0;
+
+                const uint8_t output_size_bits = (
+                        parser_.OpcodeWidth() + parser_.OutputIndexWidth());
+
+                const int max_bytes_per_run =
+                    WidthBitsToBytes(output_size_bits) * (num_outputs + 1);
+
+                max_runs_ahead_ = kSystemBufferSizeBytes / max_bytes_per_run;
+
+                max_run_ = std::min(
+                        (1 << operand_width) - 1, max_runs_ahead_);
+
+                opc_shift_ = 8 - parser_.OpcodeWidth();
+                idx_shift_ = opc_shift_ - idx_width_;
+                val_shift_ = idx_shift_ - 2; // python bitstruct does two-bit padding
+            }
+
+            Processor(
                     Serial * serial,
                     const int num_inputs,
                     const int num_outputs,
@@ -74,6 +116,13 @@ namespace neuro {
                 opc_shift_ = 8 - parser_.OpcodeWidth();
                 idx_shift_ = opc_shift_ - idx_width_;
                 val_shift_ = idx_shift_ - 2; // python bitstruct does two-bit padding
+
+            }
+
+            void Begin(Serial * serial)
+            {
+                serial_ = serial;
+                serial_->Begin();
 
             }
 
