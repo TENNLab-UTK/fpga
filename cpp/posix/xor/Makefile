@@ -8,15 +8,17 @@ all: test
 
 ROOT = ../../..
 
-SRC = $(ROOT)/cpp/src
+CPP = $(ROOT)/cpp
+
+SRC = $(CPP)/src
 
 NET = $(ROOT)/networks/xor.txt
 
 test: main.cpp xor.hpp $(SRC)/*.hpp $(SRC)/posix/*.hpp
 	g++ -Wall -I$(SRC) -o test main.cpp
 
-xor.hpp: $(ROOT)/networks/xor.txt
-	$(ROOT)/utils/mkhdr.py $(ROOT)/networks/xor.txt -o ./xor.hpp
+xor.hpp: $(NET)
+	$(CPP)/utils/mkhdr.py $(NET) -o ./xor.hpp
 
 run: test
 	./test
