@@ -12,7 +12,7 @@ import fpga
 net = neuro.Network()
 net.read_from_file("../networks/xor.txt")
 
-proc = fpga.Processor("cmod", "/dev/ttyUSB1", "DIDO", debug=True)
+proc = fpga.Processor("cmod", "/dev/ttyUSB1", "DIDO")
 
 proc.attach_network(net)
 
@@ -25,7 +25,7 @@ def run(a, b):
     proc.run(3)
     print('input = %d,%d; output = %d' % (a, b, proc.output_counts()[0]))
 
-#run(0, 0)
-#run(0, 1)
-#run(1, 0)
+run(0, 0)
+run(0, 1)
+run(1, 0)
 run(1, 1)
