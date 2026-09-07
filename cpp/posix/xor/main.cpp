@@ -37,10 +37,8 @@ static void run(neuro::Processor & proc, const bool a, const bool b)
         proc.ApplySpike(1, 0, 1);
     }
 
-    /*
     proc.Run(3);
-    printf("input = %d,%d; output = %d\n", a, b, proc.GetOutputCount(0));
-    */
+    //printf("input = %d,%d; output = %d\n", a, b, proc.GetOutputCount(0));
 }
 
 int main()

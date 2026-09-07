@@ -130,7 +130,7 @@ class _IoConfig:
             case _:
                 raise ValueError()
 
-        print('>>>>>>>>> ', idx_width, spk_fmt_str, spk_names)
+        #print('>>>>>>>>> ', idx_width, spk_fmt_str, spk_names)
         self.spk_fmt = bs.compile(spk_fmt_str, spk_names)
 
         self.clear()
@@ -227,7 +227,7 @@ class Processor(neuro.Processor):
             while self._inp.queue and self._inp.queue[0].time == self._inp.time:
                 # send these spikes as soon as they arrive to reduce latency
                 spikes_now.append(self._inp.queue.popleft())
-            print('apply_spike: %d' % len(spikes_now))
+            #print('apply_spike: %d' % len(spikes_now))
             self._hw_tx(spikes_now, 0, False)
 
     def apply_spikes(self, spikes: list[neuro.Spike]) -> None:
@@ -287,7 +287,7 @@ class Processor(neuro.Processor):
                         "opcode": DispatchOpcode.CLR,
                         "operand": 0,
                     }
-                )[::-1], 'A'
+                )[::-1] 
             )
         self._flush()
         match (self._inp.type, self._out.type):
@@ -372,8 +372,8 @@ class Processor(neuro.Processor):
     def _flush(self):
         self._interface.flush()
 
-    def _write(self, msg, caller):
-        self._do_debug('write: 0x%02X (%s)' % (msg[0], caller))
+    def _write(self, msg):
+        self._do_debug('write: 0x%02X' % msg[0])
         self._interface.write(msg)
 
     def _read(self, size, timeout=None):
@@ -472,11 +472,13 @@ class Processor(neuro.Processor):
             case IoType.DISPATCH:
 
                 for idx, val in spike_dict.items():
+                    '''
                     print('opcode=', int(DispatchOpcode.SPK),
                           '|idx=', idx,
                           '|val=', val,
                           '|charge_width=', self._inp._charge_width(),
                           '|spike_value_factor=', spike_value_factor(self._network))
+                    '''
                     self._write(
                         self._inp.spk_fmt.pack(
                             {
@@ -484,7 +486,7 @@ class Processor(neuro.Processor):
                                 "idx": idx,
                                 "val": val,
                             }
-                        )[::-1], 'B'
+                        )[::-1],
                     )
 
                 while runs:
@@ -504,7 +506,7 @@ class Processor(neuro.Processor):
                                 "opcode": DispatchOpcode.RUN,
                                 "operand": to_run,
                             }
-                        )[::-1], 'C'
+                        )[::-1],
                     )
                     pause(to_run)
                     runs -= to_run
@@ -515,7 +517,7 @@ class Processor(neuro.Processor):
                                 "opcode": DispatchOpcode.SNC,
                                 "operand": 0,
                             }
-                        )[::-1], 'D'
+                        )[::-1]
                     )
 
             case IoType.STREAM:
@@ -811,7 +813,7 @@ class Processor(neuro.Processor):
     def _setup_io(self):
         match self._io_type[:2]:
             case "DI":
-                print('inp=', end='')
+                #print('inp=', end='')
                 self._inp = InpConfig(IoType.DISPATCH, self._network)
             case "SI":
                 self._inp = InpConfig(IoType.STREAM, self._network)
@@ -821,7 +823,7 @@ class Processor(neuro.Processor):
                 )
         match self._io_type[2:]:
             case "DO":
-                print('out=', end='')
+                #print('out=', end='')
                 self._out = OutConfig(IoType.DISPATCH, self._network)
             case "SO":
                 self._out = OutConfig(IoType.STREAM, self._network)

@@ -91,8 +91,6 @@ namespace neuro {
                     count++;
                 }
 
-                printf("ApplySpike: %d\n", count);
-
                 PrepareToSend(spikes_now, count);
             }
 
@@ -223,13 +221,14 @@ namespace neuro {
                 for (int k=0; k<count; ++k) {
 
                     const auto spike = spikes[k];
-
+                    /*
                     printf("opcode=%d idx=%d val=%f charge_width=%d spike_value_factor=%d\n",
                             MessageParser::kOpcodeSpk,
                             spike.id,
                             spike.value,
                             charge_width_,
                             spike_value_factor_);
+                            */
 
                     if (debug_) {
                         printf("SPK %d %.0f %.0f\n", spike.id, spike.time, spike.value);
