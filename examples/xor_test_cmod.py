@@ -23,9 +23,9 @@ def run(a, b):
     if b:
         proc.apply_spike(neuro.Spike(1, 0, 1))
     proc.run(3)
-    #print('input = %d,%d; output = %d' % (a, b, proc.output_counts()[0]))
+    print('input = %d,%d; output = %d' % (a, b, proc.output_counts()[0]))
 
 #run(0, 0)
-run(0, 1)
+#run(0, 1)
 #run(1, 0)
-#run(1, 1)
+run(1, 1)

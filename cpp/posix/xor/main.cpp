@@ -38,7 +38,7 @@ static void run(neuro::Processor & proc, const bool a, const bool b)
     }
 
     proc.Run(3);
-    //printf("input = %d,%d; output = %d\n", a, b, proc.GetOutputCount(0));
+    printf("input = %d,%d; output = %d\n", a, b, proc.GetOutputCount(0));
 }
 
 int main()
@@ -58,9 +58,9 @@ int main()
     proc.ClearActivity();
 
     //run(proc, 0, 0);
-    run(proc, 0, 1);
+    //run(proc, 0, 1);
     //run(proc, 1, 0);
-    //run(proc, 1, 1);
+    run(proc, 1, 1);
 
     if (kDebug) {
         printf("\n");
