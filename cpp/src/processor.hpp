@@ -70,6 +70,11 @@ namespace neuro {
 
                 max_run_ = std::min(
                         (1 << operand_width) - 1, max_runs_ahead_);
+
+                opc_shift_ = 8 - parser_.OpcodeWidth();
+                idx_shift_ = opc_shift_ - idx_width_;
+                val_shift_ = idx_shift_ - 2; // python bitstruct does two-bit padding
+
             }
 
             void ApplySpike(const int id, const float time, const float value)
@@ -148,7 +153,7 @@ namespace neuro {
                                     runs,
                                     max_run_),
                                 max_runs_ahead_ + output_time_ - input_time_);
-    
+
                         if (debug_) {
                             printf("RUN %d\n", to_run);
                         }
@@ -203,6 +208,9 @@ namespace neuro {
             int output_time_;
             int max_runs_ahead_;
             int max_run_;
+            uint8_t opc_shift_;
+            uint8_t idx_shift_;
+            uint8_t val_shift_;
 
             MessageParser parser_;
 
@@ -223,23 +231,14 @@ namespace neuro {
                             charge_width_,
                             spike_value_factor_);
 
-                    printf("fmt = u%du%ds%d\n",
-                            parser_.OpcodeWidth(),
-                            idx_width_,
-                            charge_width_);
-
                     if (debug_) {
                         printf("SPK %d %.0f %.0f\n", spike.id, spike.time, spike.value);
                     }
 
-                    const auto opc_shift = 8 - parser_.OpcodeWidth();
-                    const auto idx_shift = opc_shift - idx_width_;
-                    const auto val_shift = idx_shift - 2; // bitstruct does two-bit padding
-
                     const uint8_t byte =
-                        MessageParser::kOpcodeSpk << opc_shift |
-                        spike.id << idx_shift |
-                        (uint8_t)(spike.value*spike_value_factor_) << val_shift;
+                        MessageParser::kOpcodeSpk << opc_shift_ |
+                        spike.id << idx_shift_ |
+                        (uint8_t)(spike.value*spike_value_factor_) << val_shift_;
 
                     WriteByte(byte);
                 }
