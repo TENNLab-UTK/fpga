@@ -232,11 +232,14 @@ namespace neuro {
                         printf("SPK %d %.0f %.0f\n", spike.id, spike.time, spike.value);
                     }
 
+                    const auto opc_shift = 8 - parser_.OpcodeWidth();
+                    const auto idx_shift = opc_shift - idx_width_;
+                    const auto val_shift = idx_shift - 2; // bitstruct does two-bit padding
+
                     const uint8_t byte =
-                        (MessageParser::kOpcodeSpk << (parser_.OpcodeWidth() +
-                                                       charge_width_ - 1) |
-                         (spike.id << charge_width_) |
-                         int(spike.value*spike_value_factor_));
+                        MessageParser::kOpcodeSpk << opc_shift |
+                        spike.id << idx_shift |
+                        (uint8_t)(spike.value*spike_value_factor_) << val_shift;
 
                     WriteByte(byte);
                 }
