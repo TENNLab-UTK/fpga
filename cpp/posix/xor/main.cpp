@@ -17,6 +17,8 @@
 #include <processor.hpp>
 #include <posix/usb_serial.hpp>
 
+#include "xor.hpp"
+
 static const std::string kPortName = "/dev/ttyUSB1";
 
 static constexpr int kNumInputs = 2;
@@ -24,7 +26,7 @@ static constexpr int kNumOutputs = 1;
 static constexpr int kChargeWidth = 2;
 static constexpr int kEntryValueFactor = 1;
 
-static void run(neuro::Processor & proc, const bool a, const bool b)
+static void run(const uint8_t a, const uint8_t b)
 {
     proc.ClearActivity();
 
@@ -44,21 +46,14 @@ int main()
 {
     auto ser = neuro::UsbSerial(kPortName);
 
-    ser.Begin();
-
-    auto proc = neuro::Processor(
-            &ser,
-            kNumInputs,
-            kNumOutputs,
-            kChargeWidth,
-            kEntryValueFactor);
+    proc.Begin(&ser);
 
     proc.ClearActivity();
 
-    run(proc, 0, 0);
-    run(proc, 0, 1);
-    run(proc, 1, 0);
-    run(proc, 1, 1);
+    run(0, 0);
+    run(0, 1);
+    run(1, 0);
+    run(1, 1);
 
     return 0;
 }
