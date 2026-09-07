@@ -43,6 +43,8 @@ namespace neuro {
 
                 parser_ = MessageParser(num_inputs, num_outputs);
 
+                idx_width_ = num_inputs - 1;
+
                 charge_width_ = charge_width;
                 spike_value_factor_ = spike_value_factor;
                 debug_ = debug;
@@ -83,6 +85,8 @@ namespace neuro {
                     spikes_now[count] = inp_queue_.Pop();
                     count++;
                 }
+
+                printf("ApplySpike: %d\n", count);
 
                 PrepareToSend(spikes_now, count);
             }
@@ -191,6 +195,7 @@ namespace neuro {
             const size_t MAXMSG = 32;
 
             Serial * serial_;
+            int idx_width_;
             int charge_width_;
             int spike_value_factor_;
             bool debug_;
@@ -210,6 +215,18 @@ namespace neuro {
                 for (int k=0; k<count; ++k) {
 
                     const auto spike = spikes[k];
+
+                    printf("opcode=%d idx=%d val=%f charge_width=%d spike_value_factor=%d\n",
+                            MessageParser::kOpcodeSpk,
+                            spike.id,
+                            spike.value,
+                            charge_width_,
+                            spike_value_factor_);
+
+                    printf("fmt = u%du%ds%d\n",
+                            parser_.OpcodeWidth(),
+                            idx_width_,
+                            charge_width_);
 
                     if (debug_) {
                         printf("SPK %d %.0f %.0f\n", spike.id, spike.time, spike.value);

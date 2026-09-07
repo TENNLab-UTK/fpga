@@ -21,7 +21,7 @@ static const std::string kPortName = "/dev/ttyUSB1";
 
 static constexpr int kNumInputs = 2;
 static constexpr int kNumOutputs = 1;
-static constexpr int kChargeWidth = 0;
+static constexpr int kChargeWidth = 2;
 static constexpr int kEntryValueFactor = 1;
 static constexpr bool kDebug = false;
 
@@ -37,10 +37,10 @@ static void run(neuro::Processor & proc, const bool a, const bool b)
         proc.ApplySpike(1, 0, 1);
     }
 
+    /*
     proc.Run(3);
-
     printf("input = %d,%d; output = %d\n", a, b, proc.GetOutputCount(0));
-
+    */
 }
 
 int main()
@@ -59,8 +59,8 @@ int main()
 
     proc.ClearActivity();
 
-    run(proc, 0, 0);
-    //run(proc, 0, 1);
+    //run(proc, 0, 0);
+    run(proc, 0, 1);
     //run(proc, 1, 0);
     //run(proc, 1, 1);
 
