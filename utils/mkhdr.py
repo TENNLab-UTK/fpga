@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+
+# Copyright (c) 2026 Simon D. Levy
+#
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+import argparse
+import sys
+
+import neuro
+import fpga
+
+from fpga.network import charge_width, spike_value_factor
+
+parser = argparse.ArgumentParser(
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+
+parser.add_argument('input_file')
+
+parser.add_argument('-o', '--output_file', help='path for output file')
+
+args = parser.parse_args()
+
+net = neuro.Network()
+
+try:
+    net.read_from_file(args.input_file)
+except Exception:
+    print('Unable to read from ' + args.input_file)
+    exit(1)
+
+outfile = (sys.stdout if args.output_file is None
+           else open(args.output_file, 'w'))
+
+outfile.write('static constexpr int kNumInputs = %d;\n' % net.num_inputs())
+outfile.write('static constexpr int kNumOutputs = %d;\n' % net.num_outputs())
+outfile.write('static constexpr int kChargeWidth = %d;\n' % charge_width(net))
+outfile.write('static constexpr int kEntryValueFactor = %d;\n' % spike_value_factor(net))
