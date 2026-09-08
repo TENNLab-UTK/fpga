@@ -310,6 +310,7 @@ class Processor(neuro.Processor):
                                "without a valid serial interface.")
 
         self._program(backend)
+
         self._programmed = True
         self._sync()
 
@@ -701,6 +702,7 @@ class Processor(neuro.Processor):
         )
 
     def _program(self, backend) -> None:
+
         # Targets without a "programmer" entry use Edalize's run stage, which
         # sends the .bit over JTAG into configuration SRAM and is lost at
         # power-off. openFPGALoader instead writes the .bin into the board's
@@ -708,55 +710,56 @@ class Processor(neuro.Processor):
         pgm_config = self._target_config.get("programmer")
         if pgm_config is None:
             backend.run()
-            return
 
-        if pgm_config["tool"] != "openfpgaloader":
-            raise ValueError(f"Unsupported programmer tool: {pgm_config['tool']}")
-
-        executable = pgm_config.get("executable", "openFPGALoader")
-        if shutil.which(executable) is None:
-            raise RuntimeError(
-                f"{executable} is not on PATH. It ships with oss-cad-suite; see"
-                " https://github.com/trabucayre/openFPGALoader for other options."
-            )
-
-        cmd = [executable, "--board", pgm_config["board"]]
-        if "freq" in pgm_config:
-            cmd.extend(["--freq", str(pgm_config["freq"])])
-
-        if pgm_config.get("flash", True):
-            # A bitstream built for CONFIG_MODE SPIx4 cannot boot until the
-            # flash's quad-enable status bit is set. Vivado's indirect
-            # programming flow sets it implicitly; openFPGALoader keeps it
-            # behind its own flag, so it needs a separate pass. The bit is
-            # non-volatile, so this is a no-op once it has taken.
-            if pgm_config.get("quad", False):
-                self._run_programmer(cmd + ["--enable-quad"], executable)
-            args = ["--write-flash"]
-            if pgm_config.get("verify", True):
-                args.append("--verify")
         else:
-            args = ["--write-sram"]
 
-        self._run_programmer(cmd + args + [str(self._design_bin())], executable)
+            if pgm_config["tool"] != "openfpgaloader":
+                raise ValueError(f"Unsupported programmer tool: {pgm_config['tool']}")
 
-        if pgm_config.get("flash", True):
-            # Note what went into non-volatile storage so a later
-            # attach_network() can tell whether the board still holds it. Only
-            # tracks what this class flashed; programming the board by any
-            # other means leaves this stale.
-            path = self._flashed_path()
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with open(path, "w") as f:
-                dump(
-                    {
-                        "io_type": self._io_type,
-                        "nethash": hash_network(self._network, HASH_LEN),
-                    },
-                    f,
+            executable = pgm_config.get("executable", "openFPGALoader")
+            if shutil.which(executable) is None:
+                raise RuntimeError(
+                    f"{executable} is not on PATH. It ships with oss-cad-suite; see"
+                    " https://github.com/trabucayre/openFPGALoader for other options."
                 )
-        else:
-            self._flashed_path().unlink(missing_ok=True)
+
+            cmd = [executable, "--board", pgm_config["board"]]
+            if "freq" in pgm_config:
+                cmd.extend(["--freq", str(pgm_config["freq"])])
+
+            if pgm_config.get("flash", True):
+                # A bitstream built for CONFIG_MODE SPIx4 cannot boot until the
+                # flash's quad-enable status bit is set. Vivado's indirect
+                # programming flow sets it implicitly; openFPGALoader keeps it
+                # behind its own flag, so it needs a separate pass. The bit is
+                # non-volatile, so this is a no-op once it has taken.
+                if pgm_config.get("quad", False):
+                    self._run_programmer(cmd + ["--enable-quad"], executable)
+                args = ["--write-flash"]
+                if pgm_config.get("verify", True):
+                    args.append("--verify")
+            else:
+                args = ["--write-sram"]
+
+            self._run_programmer(cmd + args + [str(self._design_bin())], executable)
+
+            if pgm_config.get("flash", True):
+                # Note what went into non-volatile storage so a later
+                # attach_network() can tell whether the board still holds it. Only
+                # tracks what this class flashed; programming the board by any
+                # other means leaves this stale.
+                path = self._flashed_path()
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with open(path, "w") as f:
+                    dump(
+                        {
+                            "io_type": self._io_type,
+                            "nethash": hash_network(self._network, HASH_LEN),
+                        },
+                        f,
+                    )
+            else:
+                self._flashed_path().unlink(missing_ok=True)
 
     def _flashed_path(self) -> pl.Path:
         return fpga.eda_build_path / self._target_name / "flashed.json"
