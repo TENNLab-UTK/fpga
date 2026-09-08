@@ -14,4 +14,4 @@ net.read_from_file("../networks/xor.txt")
 
 proc = fpga.Processor("cmoda7_35t", "/dev/ttyUSB1", "DIDO")
 
-proc.load_network(net)
+proc.load_network_nonvolatile(net)
