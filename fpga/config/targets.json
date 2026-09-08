@@ -27,7 +27,7 @@
             }
         }
     },
-    "nexys": {
+    "nexys_a7_100": {
         "default_tool": "vivado",
         "parameters": {
             "clk_freq": 100000000.0,
