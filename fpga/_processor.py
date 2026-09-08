@@ -1,4 +1,4 @@
-# Copyright (c) 2024-2025 Keegan Dent
+# Copyright (c) 2024-2025 Keegan Dent, 2026 Simon D. Levy
 #
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -319,7 +319,7 @@ class Processor(neuro.Processor):
                     " https://github.com/trabucayre/openFPGALoader for other options."
                 )
 
-            cmd = [executable, "--board", pgm_config["board"]]
+            cmd = [executable, "--board", self._target_name]
 
             if "freq" in pgm_config:
                 cmd.extend(["--freq", str(pgm_config["freq"])])
