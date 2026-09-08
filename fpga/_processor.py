@@ -307,9 +307,13 @@ class Processor(neuro.Processor):
 
     def load_network_nonvolatile(self, net: neuro.Network) -> None:
 
+        if not "openfpgaloader" in self._target_config:
+            raise RuntimeError("no openFPGALoader config found for " +
+                               self._target_name)
+
         backend = self._prepare_backend(net)
 
-        pgm_config = self._target_config.get("programmer")
+        pgm_config = self._target_config.get("openfpgaloader")
 
         executable = pgm_config.get("executable", "openFPGALoader")
 

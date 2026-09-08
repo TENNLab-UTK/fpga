@@ -77,7 +77,7 @@
                 "pgm": "none"
             }
         },
-        "programmer": {
+        "openfpgaloader": {
             "flash": true,
             "quad": true
         }
