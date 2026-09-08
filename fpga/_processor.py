@@ -332,9 +332,7 @@ class Processor(neuro.Processor):
                 # non-volatile, so this is a no-op once it has taken.
                 if pgm_config.get("quad", False):
                     self._run_programmer(cmd + ["--enable-quad"], executable)
-                args = ["--write-flash"]
-                if pgm_config.get("verify", True):
-                    args.append("--verify")
+                args = ["--write-flash", "--verify"]
             else:
                 args = ["--write-sram"]
 

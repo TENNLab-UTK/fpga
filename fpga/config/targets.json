@@ -79,8 +79,7 @@
         },
         "programmer": {
             "flash": true,
-            "quad": true,
-            "verify": true
+            "quad": true
         }
     },
     "c5g": {
