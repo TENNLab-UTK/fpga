@@ -300,17 +300,9 @@ class Processor(neuro.Processor):
         self._inp.clear()
         self._out.clear()
 
-    def load_network(self, net: neuro.Network,
-                     openfpgaloader : bool = False) -> None:
+    def load_network(self, net: neuro.Network) -> None:
 
-        self.clear()
-        self._network = net
-        self._setup_io()
-        backend = self._build_network()
-
-        if not isinstance(self._interface, Serial):
-            raise RuntimeError("Cannot program network onto FPGA " +
-                               "without a valid serial interface.")
+        backend = self._prepare_backend(net)
 
         pgm_config = self._target_config.get("programmer")
 
@@ -423,6 +415,19 @@ class Processor(neuro.Processor):
                 (run_time == target_time),
             )
         rx_thread.join()
+
+    def _prepare_backend(self, net: neuro.Network) -> type:
+
+        self.clear()
+        self._network = net
+        self._setup_io()
+        backend = self._build_network()
+
+        if not isinstance(self._interface, Serial):
+            raise RuntimeError("Cannot program network onto FPGA " +
+                               "without a valid serial interface.")
+
+        return backend
 
     def _flush(self):
         self._interface.flush()
