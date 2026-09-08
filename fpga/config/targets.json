@@ -74,7 +74,7 @@
         "tools": {
             "vivado": {
                 "part": "xc7a35tcpg236-1",
-                "pgm": "none"
+                "pgm": "vivado"
             }
         },
         "openfpgaloader": {
