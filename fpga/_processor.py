@@ -300,7 +300,8 @@ class Processor(neuro.Processor):
         self._inp.clear()
         self._out.clear()
 
-    def load_network(self, net: neuro.Network) -> None:
+    def load_network(self, net: neuro.Network,
+                     openfpgaloader : bool = False) -> None:
 
         self.clear()
         self._network = net
@@ -311,20 +312,15 @@ class Processor(neuro.Processor):
             raise RuntimeError("Cannot program network onto FPGA " +
                                "without a valid serial interface.")
 
-        # Targets without a "programmer" entry use Edalize's run stage, which
-        # sends the .bit over JTAG into configuration SRAM and is lost at
-        # power-off. openFPGALoader instead writes the .bin into the board's
-        # SPI flash, so the design survives a power cycle.
         pgm_config = self._target_config.get("programmer")
+
         if pgm_config is None:
             backend.run()
 
         else:
 
-            if pgm_config["tool"] != "openfpgaloader":
-                raise ValueError(f"Unsupported programmer tool: {pgm_config['tool']}")
-
             executable = pgm_config.get("executable", "openFPGALoader")
+
             if shutil.which(executable) is None:
                 raise RuntimeError(
                     f"{executable} is not on PATH. It ships with oss-cad-suite; see"
@@ -332,6 +328,7 @@ class Processor(neuro.Processor):
                 )
 
             cmd = [executable, "--board", pgm_config["board"]]
+
             if "freq" in pgm_config:
                 cmd.extend(["--freq", str(pgm_config["freq"])])
 

@@ -78,7 +78,6 @@
             }
         },
         "programmer": {
-            "tool": "openfpgaloader",
             "board": "cmoda7_35t",
             "flash": true,
             "quad": true,
