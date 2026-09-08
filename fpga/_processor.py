@@ -300,19 +300,18 @@ class Processor(neuro.Processor):
         self._inp.clear()
         self._out.clear()
 
-    def load_network(self, net: neuro.Network, should_program: bool = True) -> None:
+    def load_network(self, net: neuro.Network) -> None:
         self.clear()
         self._network = net
         self._setup_io()
         backend = self._build_network()
-        if should_program:
-            if not isinstance(self._interface, Serial):
-                raise RuntimeError("Cannot program network onto FPGA " +
-                                   "without a valid serial interface.")
+        if not isinstance(self._interface, Serial):
+            raise RuntimeError("Cannot program network onto FPGA " +
+                               "without a valid serial interface.")
 
-            self._program(backend)
-            self._programmed = True
-            self._sync()
+        self._program(backend)
+        self._programmed = True
+        self._sync()
 
     def output_count(self, out_idx: int) -> int:
         return len(self.output_vector(out_idx))
