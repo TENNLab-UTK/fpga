@@ -15,6 +15,7 @@ import fpga
 argparser = argparse.ArgumentParser(
         formatter_class=ArgumentDefaultsHelpFormatter)
 argparser.add_argument("-t", "--target", type=str, required=False,
+                       choices=("basys3", "nexys_a7_100", "cmoda7_35t"),
                        default="basys3", help="Target board")
 argparser.add_argument("-n", "--no-load", action="store_true",
                        help="Talk to the design already in the board's flash "
