@@ -55,7 +55,7 @@
             }
         }
     },
-    "cmod": {
+    "cmoda7_35t": {
         "default_tool": "vivado",
         "parameters": {
             "clk_freq": 96000000.0,
