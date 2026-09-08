@@ -248,24 +248,6 @@ class Processor(neuro.Processor):
             raise RuntimeError(
                 "Cannot attach to a network without a valid serial interface."
             )
-
-        flashed = self._flashed_record()
-        expected = {
-            "io_type": self._io_type,
-            "nethash": hash_network(self._network, HASH_LEN),
-        }
-        if flashed is None:
-            raise RuntimeError(
-                f"No record of a design flashed to '{self._target_name}' at"
-                f" {self._flashed_path()}. Run load_network() once to flash the"
-                " board, after which attach_network() can reuse it."
-            )
-        if flashed != expected:
-            raise RuntimeError(
-                f"The board was last flashed with {flashed}, but this network"
-                f" and I/O type are {expected}. Run load_network() to reflash."
-            )
-
         self._proj_path = self._network_proj_path()
         self._programmed = True
         self._sync()
