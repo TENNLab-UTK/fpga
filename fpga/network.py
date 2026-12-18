@@ -128,16 +128,27 @@ def _write_risp_network_sv(f, net: neuro.Network, suffix: str = "") -> None:
         else True
     )
 
-    min_potential = -1 * proc_params["max_threshold"]
+    net_min_potential = -1 * proc_params["max_threshold"]
     if "min_potential" in proc_params:
-        min_potential = proc_params["min_potential"]
+        net_min_potential = proc_params["min_potential"]
     elif ("non_negative_charge" in proc_params) and proc_params["non_negative_charge"]:
         warn(
             "non_negative_charge is a deprecated field; set min_potential to 0 instead."
         )
-        min_potential = 0
-    if min_potential > 0:
+        net_min_potential = 0
+    if net_min_potential > 0:
         raise ValueError("min_potential must be less than or equal to 0")
+
+    min_pot_av_idx = None
+    if proc_params.get("configurable_min_potential"):
+        min_pot_av_idx = net.get_node_property("MinPotAV").index
+
+    def min_potential(node: neuro.Node) -> int:
+        return int(
+            -node.values[min_pot_av_idx]
+            if min_pot_av_idx is not None
+            else net_min_potential
+        )
 
     leak_mode = proc_params["leak_mode"] if ("leak_mode" in proc_params) else "none"
     match (leak_mode):
@@ -191,7 +202,7 @@ def _write_risp_network_sv(f, net: neuro.Network, suffix: str = "") -> None:
         f.write(f"        .LEAK({leak(node)}),\n")
         f.write(f"        .NUM_INP({num_inp_ports}),\n")
         f.write(f"        .CHARGE_WIDTH(CHARGE_WIDTH),\n")
-        f.write(f"        .POTENTIAL_MIN({int(min_potential)}),\n")
+        f.write(f"        .POTENTIAL_MIN({min_potential(node)}),\n")
         f.write(f"        .THRESHOLD_INCLUSIVE({int(thresh_incl)}),\n")
         f.write(f"        .FIRE_LIKE_RAVENS({int(fire_like_ravens)})\n")
         f.write(f"    ) neur_{neur_id(node.id)} (\n")

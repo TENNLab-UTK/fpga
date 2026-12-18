@@ -27,9 +27,8 @@ module risp_neuron #(
 );
     localparam FUSE_START = THRESHOLD + !THRESHOLD_INCLUSIVE;
     localparam FUSE_MAX = FUSE_START - POTENTIAL_MIN;
-    localparam FUSE_WIDTH = $clog2(FUSE_MAX + 1);
-    // NOTE: simplification of $clog2(NUM_INP * (1 << (CHARGE_WIDTH - 1)) + (1 << FUSE_WIDTH))
-    localparam SUM_WIDTH = CHARGE_WIDTH + $clog2(NUM_INP + (1 << (FUSE_WIDTH - CHARGE_WIDTH + 1)));
+    localparam FUSE_WIDTH = `max($clog2(FUSE_MAX + 1), 1);
+    localparam SUM_WIDTH = CHARGE_WIDTH + $clog2(NUM_INP + (FUSE_MAX >> (CHARGE_WIDTH - 1)) + 1);
 
     // NOTE: "fuse" is THRESHOLD + !THRESHOLD_INCLUSIVE - potential
     logic [FUSE_WIDTH-1:0] fuse;
